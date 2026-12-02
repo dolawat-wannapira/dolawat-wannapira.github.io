@@ -109,6 +109,7 @@ async function buildVersion({ file, dir, path, lang, pdfSuffix, labels }) {
   copyFileSync(file, `${dir}/resume.json`)
   for (const icon of ['favicon.svg', 'apple-touch-icon.png']) copyFileSync(`assets/${icon}`, `${dir}/${icon}`)
   cpSync('assets/fonts', `${dir}/fonts`, { recursive: true })
+  cpSync('assets/badges', `${dir}/badges`, { recursive: true })
 
   if (!browser) {
     console.log(`Skipped PDF for ${dir} (SKIP_PDF is set)`)

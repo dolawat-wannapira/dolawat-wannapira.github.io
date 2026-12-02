@@ -17,7 +17,9 @@
 // - `x-print`: the entry's text in print and the PDF, which has to fit one page, in place of the
 //   summary and highlights the screen shows;
 // - `x-lede` on basics: the short intro, on screen (see lede()) and in print;
-// - `x-stack` on basics: the main stack, shown in the fact strip.
+// - `x-stack` on basics: the main stack, shown in the fact strip;
+// - `x-image` on certificates: the badge image beside it on screen, a path under assets/ (print
+//   leaves it out to keep one page).
 
 const icons = {
   summary: ['M4 5h16v14H4z', 'M8 9h8', 'M8 13h8', 'M8 17h5'],
@@ -231,8 +233,9 @@ function screen(resume, { lang, labels, pdfName, now, languages: switcher = [] }
 
   // Contact comes before the summary in the source, so a phone reaches it first; on wide screens the
   // intro grid moves it to the right-hand column. Where the timeline would stack (see main.wrap), it
-  // moves below the experience and projects, so a phone reaches the work first. The footer repeats
-  // the links for whoever reads to the end, and carries the JSON Resume link, which is for engineers
+  // moves below the experience and projects, so a phone reaches the work first. Certifications sit
+  // under the intro, where a skimmer still sees them. The footer carries education and languages,
+  // and the JSON Resume link, which is for engineers
   // and stays out of the header.
   return `<div class="screen">
 <a class="skip" href="#experience">${escape(labels.skip)}</a>
@@ -248,6 +251,7 @@ function screen(resume, { lang, labels, pdfName, now, languages: switcher = [] }
   <div class="intro">
     <aside class="contact"><h2>${escape(labels.contact)}</h2><ul>${contacts.map(contact).join('')}</ul></aside>
     <p class="lede">${lede(basics['x-lede'] ?? basics.summary, projects)}</p>
+    ${certificates.length ? `<section class="certs"><h2>${escape(labels.certificates)}</h2><ul class="ft">${certificates.map((c) => footItem(c.url ? `<a href="${escape(c.url)}" target="_blank" rel="noopener">${escape(c.name)}</a>` : escape(c.name), `${escape(c.issuer)} · ${date(c.date)}`, c['x-image'])).join('')}</ul></section>` : ''}
   </div>
 
   <section class="glance">
@@ -270,15 +274,18 @@ function screen(resume, { lang, labels, pdfName, now, languages: switcher = [] }
   </section>
 
   <footer class="foot">
-    <div><h2>${escape(labels.education)}</h2>${education.map((e) => `<p>${escape(e.studyType)} – ${escape(e.area)}, ${escape(e.institution)}, <span class="nw">${date(e.startDate)}–${date(e.endDate)}</span></p>`).join('')}</div>
-    ${certificates.length ? `<div><h2>${escape(labels.certificates)}</h2>${certificates.map((c) => `<p>${c.url ? `<a href="${escape(c.url)}" target="_blank" rel="noopener">${escape(c.name)}</a>` : escape(c.name)}, ${escape(c.issuer)}, <span class="nw">${date(c.date)}</span></p>`).join('')}</div>` : ''}
-    <div><h2>${escape(labels.languages)}</h2><p>${languages.map((l) => `${escape(l.language)} (${escape(l.fluency)})`).join(' · ')}</p></div>
-    <div><h2>${escape(labels.contact)}</h2><ul class="foot-links">${contacts.map((c) => `<li><a href="${escape(c.href)}"${c.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${escape(c.href.startsWith('mailto:') ? c.text : c.label)}</a></li>`).join('')}</ul></div>
+    <div><h2>${escape(labels.education)}</h2><ul class="ft">${education.map((e) => footItem(`${escape(e.studyType)} – ${escape(e.area)}`, `${escape(e.institution)} · <span class="nw">${date(e.startDate)}–${date(e.endDate)}</span>`)).join('')}</ul></div>
+    <div><h2>${escape(labels.languages)}</h2><ul class="ft ft-row">${languages.map((l) => footItem(escape(l.language), escape(l.fluency))).join('')}</ul></div>
     <p class="colophon"><a href="resume.json" target="_blank" rel="noopener">JSON Resume&nbsp;↗</a></p>
   </footer>
 </main>
 </div>`
 }
+
+// A footer or certification entry: a title line over a muted meta line, with an optional image (a
+// certificate's badge) beside them; the title says what the image shows, so it takes no alt text.
+const footItem = (title, meta, image) =>
+  `<li${image ? ' class="has-img"' : ''}>${image ? `<img src="${escape(image)}" alt="" width="64" height="64" loading="lazy">` : ''}<span><strong>${title}</strong><small>${meta}</small></span></li>`
 
 // The screen's intro: `x-lede` (a short version of the summary; print keeps the full one), with the
 // first mention of each project that has a live URL turned into a link to it.
@@ -522,8 +529,8 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
 .skip:focus{transform:none}
 .sec[id]{scroll-margin-top:1rem}
 /* One style for every small uppercase label: eyebrow, fact names, contact and footer headings, lane names. */
-.eyebrow,.facts dt,.contact h2,.tl-name,.foot h2{font-size:.75rem;font-weight:600;line-height:1.4;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-:lang(th) :is(.eyebrow,.facts dt,.contact h2,.tl-name,.foot h2){font-size:.8rem;letter-spacing:.02em}
+.eyebrow,.facts dt,.contact h2,.tl-name,.foot h2,.certs h2{font-size:.75rem;font-weight:600;line-height:1.4;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+:lang(th) :is(.eyebrow,.facts dt,.contact h2,.tl-name,.foot h2,.certs h2){font-size:.8rem;letter-spacing:.02em}
 .wrap{max-width:72rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 /* main is a column whose sections can reorder: where the timeline would stack (its container query,
    on the same width), it moves below the experience and projects, which a phone reaches first. Its
@@ -558,7 +565,10 @@ main.wrap{display:flex;flex-direction:column;container:page/inline-size}
 
 .intro{display:grid;grid-template-columns:minmax(0,46rem) minmax(16rem,1fr);gap:2rem 4rem;margin-top:2.25rem;align-items:start}
 .intro .lede{grid-column:1;grid-row:1}
-.intro .contact{grid-column:2;grid-row:1}
+/* The contact list spans both rows, so the certifications fill the space under the shorter intro. */
+.intro .contact{grid-column:2;grid-row:1/span 2}
+.intro .certs{grid-column:1;grid-row:2}
+.certs h2{margin-bottom:.6rem}
 .lede{max-width:36em;font-size:clamp(1.1rem,1.6vw,1.35rem);line-height:1.5;text-wrap:pretty}
 /* Underlined, since the accent alone is too close to the ink to mark a link inside text. */
 .lede a{font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
@@ -665,15 +675,22 @@ ${labelOutside}
 .chips{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.45rem}
 .chips li{padding:.3rem .75rem;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:.92rem;font-weight:500;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
 .foot h2{margin-bottom:.3rem}
-.foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr));gap:1.25rem 2rem;margin-top:3rem;padding:1.5rem 0 3rem;border-top:1px solid var(--line)}
-.foot-links{list-style:none;padding:0}
-.foot-links a{display:inline-block;padding:.15rem 0;font-weight:600;overflow-wrap:anywhere}
-.colophon{grid-column:1/-1;font-size:.85rem}
+/* Flex, not grid: the colophon's full-width row would keep an empty fourth grid track open. */
+.foot{display:flex;flex-wrap:wrap;gap:1.25rem 2rem;margin-top:3rem;padding:1.5rem 0 3rem;border-top:1px solid var(--line)}
+.ft{list-style:none;padding:0;display:grid;gap:.6rem}
+.ft li{display:flex;align-items:center;gap:.85rem}
+.ft img{flex:none;width:4rem;height:4rem}
+/* Languages sit side by side, wrapping where the column gets narrow. */
+.ft-row{display:flex;flex-wrap:wrap;gap:.6rem 2.5rem}
+.ft strong{display:block;font-weight:600;line-height:1.35}
+.ft small{display:block;margin-top:.15rem;font-size:.9rem;color:var(--ink-2)}
+.foot>div{flex:1 1 min(16rem,100%)}
+.colophon{flex-basis:100%;font-size:.85rem}
 }
 
 @media screen and (max-width:52rem){
 .intro{grid-template-columns:minmax(0,1fr)}
-.intro .lede,.intro .contact{grid-column:auto;grid-row:auto}
+.intro .lede,.intro .contact,.intro .certs{grid-column:auto;grid-row:auto}
 .sk-row{grid-template-columns:minmax(0,1fr)}
 .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
 .facts div:nth-child(3){padding-left:0;border-left:0}
@@ -700,7 +717,7 @@ ${labelOutside}
 .tl{--bar-h:2rem}
 .lang>*{padding:.875rem 1rem}
 .btn{min-height:2.75rem}
-.foot-links a,.colophon a{display:inline-block;padding:.75rem 0}
+.colophon a{display:inline-block;padding:.75rem 0}
 }
 
 /* Surface tints only where a pointer can hover: on touch a tap would leave them stuck on. */

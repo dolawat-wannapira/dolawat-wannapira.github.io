@@ -407,7 +407,8 @@
       "name": "Claude Certified Architect – Foundations",
       "date": "2026-09-25",
       "issuer": "Anthropic",
-      "url": "https://www.credly.com/badges/b57fbd04-60b1-463d-82fc-4f9f6958f45d"
+      "url": "https://www.credly.com/badges/b57fbd04-60b1-463d-82fc-4f9f6958f45d",
+      "x-image": "badges/claude-certified-architect-foundations.png"
     }
   ],
   "languages": [
