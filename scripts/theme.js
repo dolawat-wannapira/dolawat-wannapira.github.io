@@ -25,6 +25,7 @@ const icons = {
   folder: ['M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z'],
   code: ['m8 6-6 6 6 6', 'm16 6 6 6-6 6'],
   education: ['m2 9 10-5 10 5-10 5z', 'M6 11v5c3 2.5 9 2.5 12 0v-5', 'M22 9v6'],
+  badge: ['M6 9a6 6 0 1 0 12 0 6 6 0 1 0-12 0', 'm8.5 13.5-1.5 7.5 5-3 5 3-1.5-7.5'],
   globe: ['M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0', 'M3 12h18', 'M12 3c3 3.2 3 14.8 0 18', 'M12 3c-3 3.2-3 14.8 0 18'],
   pin: ['M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z', 'M9.5 10a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0'],
   mail: ['M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'm3 7 9 6 9-6'],
@@ -208,7 +209,7 @@ ${classic(resume, options)}
 // ---------------------------------------------------------------- screen (direction A)
 
 function screen(resume, { lang, labels, pdfName, now, languages: switcher = [] }) {
-  const { basics, work = [], projects = [], skills = [], education = [], languages = [] } = resume
+  const { basics, work = [], projects = [], skills = [], education = [], certificates = [], languages = [] } = resume
   const groups = groupWork(work)
   const firstYear = work.map((w) => w.startDate).sort()[0].slice(0, 4)
   const facts = heroFacts(resume, labels).map(([k, v]) => [k, escape(v)])
@@ -270,6 +271,7 @@ function screen(resume, { lang, labels, pdfName, now, languages: switcher = [] }
 
   <footer class="foot">
     <div><h2>${escape(labels.education)}</h2>${education.map((e) => `<p>${escape(e.studyType)} – ${escape(e.area)}, ${escape(e.institution)}, <span class="nw">${date(e.startDate)}–${date(e.endDate)}</span></p>`).join('')}</div>
+    ${certificates.length ? `<div><h2>${escape(labels.certificates)}</h2>${certificates.map((c) => `<p>${c.url ? `<a href="${escape(c.url)}" target="_blank" rel="noopener">${escape(c.name)}</a>` : escape(c.name)}, ${escape(c.issuer)}, <span class="nw">${date(c.date)}</span></p>`).join('')}</div>` : ''}
     <div><h2>${escape(labels.languages)}</h2><p>${languages.map((l) => `${escape(l.language)} (${escape(l.fluency)})`).join(' · ')}</p></div>
     <div><h2>${escape(labels.contact)}</h2><ul class="foot-links">${contacts.map((c) => `<li><a href="${escape(c.href)}"${c.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${escape(c.href.startsWith('mailto:') ? c.text : c.label)}</a></li>`).join('')}</ul></div>
     <p class="colophon"><a href="resume.json" target="_blank" rel="noopener">JSON Resume&nbsp;↗</a></p>
@@ -417,7 +419,7 @@ const script = `(() => {
 // ---------------------------------------------------------------- print (classic)
 
 function classic(resume, { labels }) {
-  const { basics, work, projects = [], skills = [], education = [], languages = [] } = resume
+  const { basics, work, projects = [], skills = [], education = [], certificates = [], languages = [] } = resume
   const contacts = [
     basics.location && { icon: 'pin', text: [basics.location.city, labels.country].filter(Boolean).join(', ') },
     { icon: 'mail', text: basics.email, href: `mailto:${basics.email}` },
@@ -430,6 +432,9 @@ function classic(resume, { labels }) {
   const head = (tag, html, when) => `<${tag} class="head"><span>${html}</span><span class="when">${when}</span></${tag}>`
   const educationBody = education
     .map((e) => head('p', `<strong>${escape(e.studyType)} – ${escape(e.area)},</strong> <em>${escape(e.institution)}</em>`, `${date(e.startDate)} – ${date(e.endDate)}`))
+    .join('')
+  const certificatesBody = certificates
+    .map((c) => head('p', `<strong>${c.url ? `<a href="${escape(c.url)}">${escape(c.name)}</a>` : escape(c.name)},</strong> <em>${escape(c.issuer)}</em>`, date(c.date)))
     .join('')
   const text = (e) => `<p>${escape(e['x-print'] ?? e.summary ?? e.description)}</p>`
   // An employer with a single entry takes that entry's text directly, as its heading would repeat
@@ -463,6 +468,7 @@ ${section('projects', 'folder', labels.projects, projectsBody)}
 ${section('skills', 'code', labels.skills, `<p class="skills">${skills.map((s) => `<strong>${escape(s.name)}:</strong> ${escape(s.keywords.join(', '))}`).join('<span class="sep" aria-hidden="true"> · </span>')}</p>`)}
 <div class="pair">
 ${section('education', 'education', labels.education, educationBody)}
+${certificates.length ? section('certificates', 'badge', labels.certificates, certificatesBody) : ''}
 ${section('languages', 'globe', labels.languages, `<p class="languages">${languages.map((l) => `${escape(l.language)} (${escape(l.fluency)})`).join(' · ')}</p>`)}
 </div>
 </article>`
@@ -715,7 +721,7 @@ ${labelOutside}
 // One A4 page, with little to spare: the Thai PDF (taller lines) is the one that overflows first, so
 // check its page count after any change to the print text (`x-print`, `x-lede`, skills).
 const printStyles = `
-@page{size:A4;margin:7mm 10mm}
+@page{size:A4;margin:6mm 10mm}
 @media print{
 .screen{display:none}
 html{font-size:8.75pt}
@@ -726,7 +732,7 @@ body:lang(th){line-height:1.36}
 .classic .label{font-size:12pt;font-style:italic;color:var(--accent)}
 .classic .contacts{list-style:none;padding:0;margin-top:.4rem;display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem 1rem;font-size:.9rem}
 .classic .contacts li{display:inline-flex;align-items:center;gap:.4rem}
-.classic section{margin-top:.6rem}
+.classic section{margin-top:.5rem}
 .classic section>h2{display:flex;align-items:center;gap:.5rem;padding-bottom:.2rem;border-bottom:2px solid var(--ink);font-size:.95rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .classic:lang(th) section>h2{letter-spacing:.02em}
 .classic section>h2 .icon{width:1.05em;height:1.05em}
@@ -736,15 +742,15 @@ body:lang(th){line-height:1.36}
 .classic .head strong,.classic h4.head{font-weight:700}
 .classic .when{flex:none;font-weight:400;font-size:.92rem;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .classic .url{margin-left:.35rem;font-size:.9rem}
-.classic .employer,.classic .entry,#c-education .head{margin-top:.3rem}
+.classic .employer,.classic .entry,#c-education .head,#c-certificates .head{margin-top:.3rem}
 .classic .employer .entry{margin-top:.25rem;padding-left:.9rem;border-left:2px solid var(--line)}
 .classic .entry p{margin-top:.05rem;color:var(--ink-2)}
 /* Skill groups run on as one paragraph, a group name in bold before its keywords. */
 .classic .skills{margin-top:.3rem}
 .classic .skills strong{font-weight:700}
 .classic .sep{padding:0 .2rem;color:var(--muted)}
-/* Education and languages share the last row, side by side. */
-.classic .pair{display:grid;grid-template-columns:auto auto;column-gap:2rem}
+/* Education, certifications and languages share the last row, side by side. */
+.classic .pair{display:grid;grid-auto-flow:column;grid-auto-columns:auto;column-gap:2rem}
 .classic section>h2,.classic .head{break-after:avoid}
 .classic .entry{break-inside:avoid}
 }

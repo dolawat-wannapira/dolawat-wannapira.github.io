@@ -20,6 +20,7 @@ const versions = [
     labels: {
       summary: 'Professional Summary',
       education: 'Education',
+      certificates: 'Certifications',
       work: 'Professional Experience',
       projects: 'Projects',
       projectsLong: 'Freelance, personal and open source',
@@ -54,6 +55,7 @@ const versions = [
     labels: {
       summary: 'สรุปประวัติ',
       education: 'การศึกษา',
+      certificates: 'ใบรับรอง',
       work: 'ประสบการณ์ทำงาน',
       projects: 'โปรเจกต์',
       projectsLong: 'งานฟรีแลนซ์ โปรเจกต์ส่วนตัว และโอเพนซอร์ส',

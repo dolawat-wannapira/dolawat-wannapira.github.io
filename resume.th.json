@@ -402,6 +402,14 @@
       "endDate": "2018"
     }
   ],
+  "certificates": [
+    {
+      "name": "Claude Certified Architect – Foundations",
+      "date": "2026-09-25",
+      "issuer": "Anthropic",
+      "url": "https://www.credly.com/badges/b57fbd04-60b1-463d-82fc-4f9f6958f45d"
+    }
+  ],
   "languages": [
     {
       "language": "ภาษาไทย",
