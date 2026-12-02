@@ -5,8 +5,7 @@
 //   header and uppercase icon headings over a rule, condensed to one A4 page: the short intro, and
 //   one short paragraph per entry with its dates on the right.
 // Each layout's CSS sits in its own media block, so they never share rules. Light theme only.
-// Latin text is set in Bricolage Grotesque; Thai falls through to Google Sans, whose font file
-// covers Thai only.
+// Text is set in Bricolage Grotesque.
 //
 // Extra fields this theme reads beyond the JSON Resume schema, on work and project entries:
 // - `keywords` on work entries: stack tags;
@@ -84,14 +83,14 @@ function groupWork(work = []) {
   return groups
 }
 
-const projectLane = (type = '') => (/freelance|ฟรีแลนซ์/i.test(type) ? 'freelance' : /open|โอเพน/i.test(type) ? 'openSource' : 'personal')
+const projectLane = (type = '') => (/freelance/i.test(type) ? 'freelance' : /open/i.test(type) ? 'openSource' : 'personal')
 
 // The fact strip under the name, shared by the page and the share card. The role is already the line
 // above, so the strip carries what a recruiter filters on instead.
 function heroFacts({ basics, work = [] }, labels) {
   const current = groupWork(work).find((g) => !g.end)
   return [
-    // The country in the page's language, as print has it, rather than the ISO code.
+    // The country name, as print has it, rather than the ISO code.
     [labels.basedIn, [basics.location?.city, basics.location && labels.country].filter(Boolean).join(', ')],
     [labels.since, work.map((w) => w.startDate).sort()[0]?.slice(0, 4)],
     [labels.nowAt, current?.name],
@@ -99,12 +98,12 @@ function heroFacts({ basics, work = [] }, labels) {
   ].filter(([, v]) => v)
 }
 
-const pageTitle = ({ basics }, { lang, labels }) => `${basics.name} – ${basics.label}${lang === 'en' ? '' : ` · ${labels.eyebrow}`}`
+const pageTitle = ({ basics }) => `${basics.name} – ${basics.label}`
 
 // What a link preview (Discord, Slack, LINE, LinkedIn, X) and a search engine read: Open Graph and
 // Twitter tags pointing at the share card the build renders with card() below, plus schema.org Person
 // data. Link previews need absolute URLs, so they are built from basics.url and the page's folder.
-function share(resume, { lang, labels, pageUrl, cardName = 'og.png' }) {
+function share(resume, { labels, pageUrl, cardName = 'og.png' }) {
   if (!pageUrl) return ''
   const { basics } = resume
   const image = new URL(cardName, pageUrl).href
@@ -124,10 +123,10 @@ function share(resume, { lang, labels, pageUrl, cardName = 'og.png' }) {
     ...[
       ['og:type', 'profile'],
       ['og:site_name', basics.name],
-      ['og:title', pageTitle(resume, { lang, labels })],
+      ['og:title', pageTitle(resume)],
       ['og:description', labels.description],
       ['og:url', pageUrl],
-      ['og:locale', lang === 'th' ? 'th_TH' : 'en_US'],
+      ['og:locale', 'en_US'],
       ['og:image', image],
       ['og:image:type', 'image/png'],
       ['og:image:width', '1200'],
@@ -144,11 +143,11 @@ function share(resume, { lang, labels, pageUrl, cardName = 'og.png' }) {
 
 // The share card: a 1200×630 page the build screenshots into og.png, the header of the screen
 // layout (eyebrow, name, role, fact strip) set at a size that still reads as a small chat preview.
-export function card(resume, { lang, labels, fontPath = 'fonts' }) {
+export function card(resume, { labels, fontPath = 'fonts' }) {
   const { basics } = resume
   const facts = heroFacts(resume, labels)
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <style>${fontFaces(fontPath)}
@@ -156,7 +155,6 @@ html,body{width:1200px;height:630px;overflow:hidden}
 body{display:flex;flex-direction:column;padding:56px 72px 60px;background:var(--paper)}
 .top{display:flex;align-items:center;justify-content:space-between}
 .mark{display:flex;align-items:center;gap:18px;font-size:20px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-:lang(th) .mark{letter-spacing:.02em}
 .mark svg{width:52px;height:52px}
 .url{font-size:22px;font-weight:600;color:var(--ink-2)}
 h1{margin-top:auto;font-size:118px;font-weight:800;line-height:.88;letter-spacing:-.035em}
@@ -165,7 +163,6 @@ dl{display:grid;grid-template-columns:repeat(${facts.length},minmax(0,1fr));marg
 dl div{padding:18px 20px 0 0;min-width:0}
 dl div+div{padding-left:20px;border-left:1px solid var(--line)}
 dt{font-size:16px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-:lang(th) dt{font-size:18px;letter-spacing:.02em}
 dd{margin-top:6px;font-size:28px;font-weight:600;line-height:1.25}
 .seq{display:flex;flex-wrap:wrap;column-gap:.85em;overflow:hidden}
 .seq>span{position:relative}
@@ -185,19 +182,18 @@ dd{margin-top:6px;font-size:28px;font-weight:600;line-height:1.25}
 const favicon = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2f54eb"/><g transform="translate(32 32) scale(.8) translate(-35.5 -32)" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 24 4 32l6 8"/><path d="M17 41 22 23"/><path d="M28 24h2a6.5 8 0 0 1 0 16h-2z"/><path d="m43 24 3 16 3-10 3 10 3-16"/><path d="m61 24 6 8-6 8"/></g></svg>`
 
 export function render(resume, options) {
-  const { lang, labels } = options
+  const { labels } = options
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(pageTitle(resume, options))}</title>
+<title>${escape(pageTitle(resume))}</title>
 <meta name="description" content="${escape(labels.description)}">
-${lang === 'th' ? '<meta name="robots" content="noindex, nofollow">' : ''}
 ${share(resume, options)}
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-${preloads(lang, options.fontPath ?? 'fonts')}
+${preload(options.fontPath ?? 'fonts')}
 <style>${fontFaces(options.fontPath ?? 'fonts')}${screenStyles}${printStyles}</style>
 </head>
 <body>
@@ -210,7 +206,7 @@ ${classic(resume, options)}
 
 // ---------------------------------------------------------------- screen (direction A)
 
-function screen(resume, { lang, labels, pdfName, now, languages: switcher = [] }) {
+function screen(resume, { labels, pdfName, now }) {
   const { basics, work = [], projects = [], skills = [], education = [], certificates = [], languages = [] } = resume
   const groups = groupWork(work)
   const firstYear = work.map((w) => w.startDate).sort()[0].slice(0, 4)
@@ -241,7 +237,7 @@ function screen(resume, { lang, labels, pdfName, now, languages: switcher = [] }
 <a class="skip" href="#experience">${escape(labels.skip)}</a>
 <header class="wrap head">
   <div class="top"><p class="eyebrow">${escape(labels.eyebrow)} · ${new Date(`${now}-01`).getFullYear()}</p>
-    <div class="acts">${switcher.length > 1 ? `<nav class="lang" aria-label="${escape(labels.language)}">${switcher.map((l) => (l.lang === lang ? `<span aria-current="page">${escape(l.label)}</span>` : `<a href="${escape(l.href)}" hreflang="${l.lang}" lang="${l.lang}">${escape(l.label)}</a>`)).join('')}</nav>` : ''}<a class="btn solid" href="${escape(pdfName)}" download>${escape(labels.download)}</a></div>
+    <div class="acts"><a class="btn solid" href="${escape(pdfName)}" download>${escape(labels.download)}</a></div>
   </div>
   <h1 class="name">${basics.name.split(' ').map(escape).join('<br>')}</h1>
   <p class="label">${escape(basics.label)}</p>
@@ -315,9 +311,8 @@ function indexRows(items, labels, { level = 3, org = true } = {}) {
 // The strip's narrowest scale: it never shrinks below TL.min rem, of which TL.name is the lane-name
 // column. Label placement is worked out against this scale, so it holds at every wider one.
 const TL = { min: 46, name: 6.5 }
-// A label's width in rem at the bar's .72rem semibold, padding included. Rough and on the wide side
-// (Thai vowel and tone marks take no width, so they don't count).
-const labelRem = (text) => Math.ceil(0.8 + 0.42 * [...text.replace(/[ัิ-ฺ็-๎]/g, '')].length)
+// A label's width in rem at the bar's .72rem semibold, padding included. Rough and on the wide side.
+const labelRem = (text) => Math.ceil(0.8 + 0.42 * [...text].length)
 
 // Bars placed on one month scale from January of the first year to the end of next year. A label
 // sits inside its bar while the bar is wide enough (a container query per label width, see
@@ -484,21 +479,17 @@ ${section('languages', 'globe', labels.languages, `<p class="languages">${langua
 // ---------------------------------------------------------------- styles
 
 // The name is set in Bricolage at up to 9.5rem, so its file loads first to keep the swap from
-// reflowing the header; the Thai page also needs Google Sans for every line of body text.
-const preloads = (lang, path) =>
-  ['bricolage-grotesque-400-800-latin', ...(lang === 'th' ? ['google-sans-400-700-thai'] : [])]
-    .map((file) => `<link rel="preload" href="${path}/${file}.woff2" as="font" type="font/woff2" crossorigin>`)
-    .join('\n')
+// reflowing the header.
+const preload = (path) => `<link rel="preload" href="${path}/bricolage-grotesque-400-800-latin.woff2" as="font" type="font/woff2" crossorigin>`
 
 const fontFaces = (path) => `
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:400 800;font-display:swap;src:url("${path}/bricolage-grotesque-400-800-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:400 800;font-display:swap;src:url("${path}/bricolage-grotesque-400-800-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Google Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url("${path}/google-sans-400-700-thai.woff2") format("woff2");unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
 :root{
   color-scheme:light;
   --ink:#0e1430;--ink-2:#3a4266;--muted:#5f6789;--line:#d8dcea;--paper:#f6f7fb;--card:#fff;
   --accent:#2f54eb;--accent-soft:#e6ebfd;--on-accent:#fff;
-  --font:"Bricolage Grotesque","Google Sans",ui-sans-serif,system-ui,sans-serif;
+  --font:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -520,7 +511,6 @@ const screenStyles = `
 @media screen{
 .classic{display:none}
 body{background:var(--paper);font-size:1rem;line-height:1.5}
-body:lang(th){line-height:1.65}
 ::selection{background:var(--accent);color:var(--on-accent)}
 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
@@ -530,7 +520,6 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
 .sec[id]{scroll-margin-top:1rem}
 /* One style for every small uppercase label: eyebrow, fact names, contact and footer headings, lane names. */
 .eyebrow,.facts dt,.contact h2,.tl-name,.foot h2,.certs h2{font-size:.75rem;font-weight:600;line-height:1.4;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-:lang(th) :is(.eyebrow,.facts dt,.contact h2,.tl-name,.foot h2,.certs h2){font-size:.8rem;letter-spacing:.02em}
 .wrap{max-width:72rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 /* main is a column whose sections can reorder: where the timeline would stack (its container query,
    on the same width), it moves below the experience and projects, which a phone reaches first. Its
@@ -544,10 +533,6 @@ main.wrap{display:flex;flex-direction:column;container:page/inline-size}
 .btn{display:inline-flex;align-items:center;padding:.5rem 1rem;border:1.5px solid var(--accent);border-radius:999px;font-size:.9rem;font-weight:600;text-decoration:none!important;transition:background .2s,color .2s,border-color .2s}
 .btn.solid{background:var(--accent);color:var(--on-accent)}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
-.lang{display:inline-flex;padding:3px;border:1.5px solid var(--line);border-radius:999px;margin-right:.25rem;font-size:.85rem;font-weight:600}
-.lang>*{padding:.3rem .8rem;border-radius:999px;line-height:1.2}
-.lang a{color:var(--muted);text-decoration:none!important;transition:color .2s,background .2s}
-.lang [aria-current]{background:var(--ink);color:var(--on-accent)}
 
 .head{padding-top:2.5rem}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem}
@@ -581,7 +566,6 @@ main.wrap{display:flex;flex-direction:column;container:page/inline-size}
 .ct-text{display:grid;min-width:0;font-weight:600;overflow-wrap:anywhere}
 .ct-text small{font-size:.75rem;font-weight:400;color:var(--muted)}
 .sec{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1rem;margin:3.5rem 0 1rem;font-size:clamp(1.5rem,3vw,2.1rem);font-weight:750;line-height:1.15;letter-spacing:-.015em;text-wrap:balance}
-:lang(th) .sec{line-height:1.4}
 .sec small{font-size:.85rem;font-weight:400;line-height:1.45;color:var(--muted);letter-spacing:0}
 
 /* The timeline's container: the strip below TL.min rem would not fit, so it stacks instead (see the
@@ -604,8 +588,7 @@ main.wrap{display:flex;flex-direction:column;container:page/inline-size}
 .tl-label{display:block;overflow:hidden;text-overflow:ellipsis}
 ${labelOutside}
 .tl-now{position:absolute;top:1.4rem;bottom:0;left:calc(var(--name) + (100% - var(--name)) * var(--x) / 100);border-left:1.5px dashed var(--ink);pointer-events:none}
-/* The label shares the year labels' line (.tl-axis sits .35rem below the rule, .tl-now 1.4rem), so
-   Thai tone marks above it clear the rule. */
+/* The label shares the year labels' line (.tl-axis sits .35rem below the rule, .tl-now 1.4rem). */
 .tl-now span{position:absolute;top:-1.05rem;right:-.2rem;font-size:.75rem;font-weight:700;background:var(--paper);padding:0 .2rem;white-space:nowrap}
 /* Narrower than the strip's minimum, the timeline stacks: lane names become
    headings and each bar a full-width row (short name, dates, and its span drawn as a line on one
@@ -636,7 +619,6 @@ ${labelOutside}
 .grp-head{display:grid;grid-template-columns:9.5rem minmax(0,1fr);align-items:baseline;gap:1rem;padding:1.1rem .25rem .85rem;border-top:1.5px solid var(--ink);scroll-margin-top:1rem}
 .grp-head .ix-when{color:var(--ink-2);font-weight:600}
 .grp-head h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .75rem;font-size:1.6rem;font-weight:750;line-height:1.2;letter-spacing:-.01em}
-:lang(th) .grp-head h3{line-height:1.4}
 .grp-role{font-size:1.05rem;font-weight:500;letter-spacing:0;color:var(--ink-2)}
 .grp .ixl{border-top:1px solid var(--line)}
 .ix{border-bottom:1px solid var(--line);scroll-margin-top:1rem;transition:background .2s}
@@ -715,7 +697,6 @@ ${labelOutside}
 /* Touch: the small controls grow to a 44px target; timeline bars get taller rows. */
 @media screen and (pointer:coarse){
 .tl{--bar-h:2rem}
-.lang>*{padding:.875rem 1rem}
 .btn{min-height:2.75rem}
 .colophon a{display:inline-block;padding:.75rem 0}
 }
@@ -723,7 +704,6 @@ ${labelOutside}
 /* Surface tints only where a pointer can hover: on touch a tap would leave them stuck on. */
 @media screen and (hover:hover){
 .btn:hover{background:var(--ink);border-color:var(--ink);color:var(--on-accent)}
-.lang a:hover{color:var(--ink);background:var(--card)}
 .contact a:hover{background:var(--card)}
 .contact a:hover .ct-icon{background:var(--accent);color:var(--on-accent)}
 .ix:hover{background:var(--card)}
@@ -735,15 +715,14 @@ ${labelOutside}
 }
 `
 
-// One A4 page, with little to spare: the Thai PDF (taller lines) is the one that overflows first, so
-// check its page count after any change to the print text (`x-print`, `x-lede`, skills).
+// One A4 page, with little to spare: check the PDF's page count after any change to the print text
+// (`x-print`, `x-lede`, skills).
 const printStyles = `
 @page{size:A4;margin:6mm 10mm}
 @media print{
 .screen{display:none}
 html{font-size:8.75pt}
 body{background:var(--card);line-height:1.3}
-body:lang(th){line-height:1.36}
 .classic .masthead{text-align:center}
 .classic .masthead h1{font-size:20pt;font-weight:800;line-height:1.1;letter-spacing:-.01em}
 .classic .label{font-size:12pt;font-style:italic;color:var(--accent)}
@@ -751,7 +730,6 @@ body:lang(th){line-height:1.36}
 .classic .contacts li{display:inline-flex;align-items:center;gap:.4rem}
 .classic section{margin-top:.5rem}
 .classic section>h2{display:flex;align-items:center;gap:.5rem;padding-bottom:.2rem;border-bottom:2px solid var(--ink);font-size:.95rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.classic:lang(th) section>h2{letter-spacing:.02em}
 .classic section>h2 .icon{width:1.05em;height:1.05em}
 .classic .summary,.classic .languages{margin-top:.4rem}
 /* Every entry's heading line: name on the left, dates on the right. */

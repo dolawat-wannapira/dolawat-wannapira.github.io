@@ -77,21 +77,20 @@
       "startDate": "2022-06",
       "endDate": "2023-07",
       "summary": "An internal app where a global optics brand's staff score how well thousands of partner stores show up online and track the scores over time. Laravel + Inertia with Vue 3, Pinia and Tailwind; I wrote about 70% of frontend commits in the first build year.",
-      "x-print": "Internal app where a global optics brand scores thousands of partner stores (Vue 3, Pinia, Tailwind); about 70% of first-year frontend commits. Built the autosaving questionnaire and a Storybook component set.",
+      "x-print": "Internal app where a global optics brand scores thousands of partner stores (Vue 3, Pinia, Tailwind); about 70% of first-year frontend commits. Built the autosaving questionnaire and a shared component set.",
       "highlights": [
         "Built the store-assessment questionnaire: yes/no, rating and value questions per channel, debounced autosave with a live score, per-country hidden questions and override states for answers filled from scraping APIs.",
-        "Built the shared component set (inputs, selects, a sortable data table, cards, badges, toasts) with Storybook stories, and the user-management area with invitations and role rules.",
+        "Built the shared component set (inputs, selects, a sortable data table, cards, badges, toasts) and the user-management area with invitations and role rules.",
         "Built the printable report page that the backend turns into a PDF, plus Chart.js dashboards, analytics events and cookie consent.",
         "Migrated the build from Laravel Mix to Vite and added most of the Cypress end-to-end specs."
       ],
       "keywords": [
         "Vue 3",
         "Pinia",
-        "Tailwind",
-        "Storybook"
+        "Tailwind"
       ],
       "x-short": "Retail Partner",
-      "x-headline": "About 70% of first-year frontend commits · shared Storybook component set"
+      "x-headline": "About 70% of first-year frontend commits · shared component set"
     },
     {
       "name": "BUZZWOO!",
@@ -185,10 +184,10 @@
       "startDate": "2021-10",
       "endDate": "2025-06",
       "summary": "Short builds and maintenance for agency clients and the agency itself.",
-      "x-print": "A music campaign microsite with in-browser vocal recording (Nuxt), 26 Drupal Twig/SCSS components with Storybook in six weeks, a motion-sensor eye-focus test prototype and the agency's WordPress site.",
+      "x-print": "A music campaign microsite with in-browser vocal recording (Nuxt), 26 Drupal Twig/SCSS components in six weeks, a motion-sensor eye-focus test prototype and the agency's WordPress site.",
       "highlights": [
         "Music campaign microsite (Nuxt, TypeScript): built most of a mobile-first site where fans recorded vocals in the browser and submitted them, including the age gate and the upload flow, in about seven weeks with one other developer.",
-        "Drupal design system: built 26 reusable Twig/SCSS components with Storybook stories for a multi-region manufacturer website in six weeks.",
+        "Drupal design system: built 26 reusable Twig/SCSS components for a multi-region manufacturer website in six weeks.",
         "Eye-focus test prototype (Nuxt, TypeScript): built a mobile web app on my own in about two weeks that uses the phone's motion sensors to time how fast the eyes refocus between near and far.",
         "WordPress: maintained the agency's own website for three years (ACF/Gutenberg blocks, a careers slider, layout-shift fixes) and styled sections for client WooCommerce shops."
       ],
@@ -280,15 +279,14 @@
       "startDate": "2021-04",
       "endDate": "2021-08",
       "description": "A Thai, mobile-first content site and PWA from a life-insurance brand. I was the top committer of the 2021 build in a team of five developers.",
-      "x-print": "Thai mobile-first content PWA for a life insurer (Next.js, SWR); top committer of the 2021 build in a team of five developers. Built the site search with autocomplete and the bookmarks and browse pages.",
+      "x-print": "Thai mobile-first content PWA for a life insurer (Next.js, React); top committer of the 2021 build in a team of five developers. Built the site search with autocomplete and the bookmarks and browse pages.",
       "highlights": [
         "Built the site search end to end: a full-screen overlay with search history, tag autocomplete and server-rendered result pages.",
-        "Built the bookmarks page with SWR, the browse pages on the headless CMS, a location-based weather greeting and a newsletter dialog that respects cookie consent."
+        "Built the bookmarks page, the browse pages on the headless CMS, a location-based weather greeting and a newsletter dialog that respects cookie consent."
       ],
       "keywords": [
         "Next.js",
         "React",
-        "SWR",
         "PWA",
         "SCSS"
       ],
@@ -324,34 +322,30 @@
         "JavaScript",
         "React",
         "Next.js",
-        "Vue 3",
+        "Vue",
         "Nuxt",
         "Angular",
         "Svelte",
-        "SvelteKit",
-        "HTML",
-        "CSS / SCSS"
+        "SvelteKit"
       ]
     },
     {
-      "name": "State and data",
+      "name": "State management",
       "keywords": [
-        "Inertia.js",
-        "NgRx",
         "Pinia",
         "Vuex",
-        "SWR"
+        "NgRx"
       ]
     },
     {
       "name": "UI",
       "keywords": [
         "Tailwind CSS",
+        "SCSS",
         "MUI",
         "Vuetify",
         "Angular Material",
-        "shadcn/ui",
-        "Storybook"
+        "shadcn/ui"
       ]
     },
     {
@@ -361,12 +355,11 @@
         "Playwright",
         "Cypress",
         "Vite",
-        "Webpack",
         "Sentry"
       ]
     },
     {
-      "name": "Platforms",
+      "name": "PHP",
       "keywords": [
         "Laravel (Inertia, Blade)",
         "WordPress (ACF, Gutenberg, WooCommerce)",
@@ -374,22 +367,11 @@
       ]
     },
     {
-      "name": "Back end and data",
-      "keywords": [
-        "PostgreSQL",
-        "Prisma",
-        "Supabase",
-        "Redis",
-        "Socket.io",
-        "Stripe"
-      ]
-    },
-    {
       "name": "AI-assisted development",
       "keywords": [
-        "Claude Code (subagents, skills, hooks)",
-        "Codex review",
-        "Google Gemini API"
+        "Agentic coding workflows (Claude Code: subagents, skills, hooks)",
+        "AI code review (Codex)",
+        "LLM integration (Gemini API)"
       ]
     }
   ],
